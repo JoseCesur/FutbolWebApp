@@ -13,6 +13,9 @@ Class cjugadorposicionDataDictionary is a DataDictionary
         Set Add_Server_File to jugador.File_Number
         Set Add_Server_File to posicion.File_Number
 
+        // Clave primaria: la marca como campo clave y protege su valor (lo genera MySQL)
+        Set Key_Field_State Field jugadorposicion.ID to True
+
         Set Foreign_Field_Option DD_KEYFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_KEYFIELD DD_FINDREQ to True
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True

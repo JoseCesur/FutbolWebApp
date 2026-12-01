@@ -16,6 +16,17 @@ Class cequipoDataDictionary is a DataDictionary
         Set Add_Client_File to entrenador.File_Number
         Set Add_Client_File to jugador.File_Number
 
+        // Clave primaria: la marca como campo clave y protege su valor (lo genera MySQL)
+        Set Key_Field_State Field equipo.ID to True
+
+        // Campos NOT NULL en MySQL: obligatorios para que no llegue un error de la base de datos
+        Set Field_Option Field equipo.Nombre DD_REQUIRED to True
+
+        // En MySQL, al borrar un equipo sus jugadores y entrenador quedan con EquipoID a NULL
+        // (ON DELETE SET NULL). DataFlex no sabe dejar hijos a NULL, asi que no se permite
+        // borrar un equipo que tenga jugadores o entrenador; antes hay que reasignarlos.
+        Set Cascade_Delete_State to False
+
         Set Foreign_Field_Option DD_KEYFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_KEYFIELD DD_FINDREQ to True
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True

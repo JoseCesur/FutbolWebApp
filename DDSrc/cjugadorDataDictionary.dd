@@ -14,6 +14,16 @@ Class cjugadorDataDictionary is a DataDictionary
 
         Set Add_Client_File to jugadorposicion.File_Number
 
+        // Clave primaria: la marca como campo clave y protege su valor (lo genera MySQL)
+        Set Key_Field_State Field jugador.ID to True
+
+        // Campos NOT NULL en MySQL: obligatorios para que no llegue un error de la base de datos
+        Set Field_Option Field jugador.Nombre DD_REQUIRED to True
+        Set Field_Option Field jugador.Apellido DD_REQUIRED to True
+
+        // Al borrar un jugador se borran sus posiciones (en MySQL: ON DELETE CASCADE).
+        Set Cascade_Delete_State to True
+
         Set Foreign_Field_Option DD_KEYFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_KEYFIELD DD_FINDREQ to True
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
