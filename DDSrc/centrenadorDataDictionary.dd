@@ -14,6 +14,10 @@ Class centrenadorDataDictionary is a DataDictionary
 
         Set Add_Server_File to equipo.File_Number
 
+        // Un entrenador puede quedarse sin equipo (despedido). DataFlex no maneja NULL y
+        // guarda EquipoID = 0; los triggers de sql/sprint3.sql lo convierten en NULL en MySQL.
+        Set ParentNullAllowed equipo.File_Number to True
+
         // Clave primaria: la marca como campo clave y protege su valor (lo genera MySQL)
         Set Key_Field_State Field entrenador.ID to True
 

@@ -8,6 +8,7 @@ Use cWebMenuGroup.pkg
 Use cWebMenuItem.pkg
 Use cWebForm.pkg
 Use cWebCombo.pkg
+Use cWebButton.pkg
 Use SelectEquipo.wo
 
 Use cligaDataDictionary.dd
@@ -80,6 +81,19 @@ Object oZoomEntrenador is a cWebView
 
             Procedure OnPrompt
                 Send NavigatePath
+            End_Procedure
+        End_Object 
+
+        // Despedir: deja al entrenador sin equipo. Se vacia el DD padre (equipo) y al guardar
+        // el Attach pone EquipoID = 0, que el trigger de MySQL convierte en NULL.
+        Object oDespedirBtn is a cWebButton
+            Set piColumnSpan to 6
+            Set piColumnIndex to 0
+            Set psCaption to "Despedir"
+
+            Procedure OnClick
+                Send Clear of oequipo_DD
+                Send Request_Save
             End_Procedure
         End_Object 
 
