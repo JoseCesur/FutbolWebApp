@@ -1,6 +1,6 @@
 # FutbolWebApp
 
-Sprints 1 y 2 de DataFlex en las prácticas de Data Control (DAW, CESUR).
+Sprints 1, 2 y 3 de DataFlex en las prácticas de Data Control (DAW, CESUR).
 
 Aplicación web (DataFlex 25, Web Mobile Project) sobre la base de datos MySQL `futbol`:
 vistas Select y Zoom de entrenador, jugador, posición, equipo y liga, y sus tarjetas en el Dashboard.
@@ -20,6 +20,7 @@ vistas Select y Zoom de entrenador, jugador, posición, equipo y liga, y sus tar
 - `develop`: rama de trabajo donde se integran las features.
 - `feature/<tabla>`: vistas Select y Zoom de cada tabla; `feature/dashboard`: tarjetas del Dashboard.
 - `feature/navegacion-*`: navegaciones del Sprint 2.
+- `feature/dd-clases`, `feature/nacionalidades`, `feature/despedir-entrenador`: Sprint 3.
 
 ## Sprint 2: Navegación
 
@@ -63,3 +64,36 @@ objeto que inició la navegación (la lista o el botón), no a la vista.
 y el botón registra el camino con `WebRegisterPath ntNavigateForward oSelectEquipo` y navega con
 `Send NavigatePath`. En DataFlex 25 la navegación tiene que estar registrada: con un
 `NavigateForward` sin registrar salta el error 4402 "Unregistered forward navigation path".
+
+## Sprint 3: Data Dictionaries
+
+Antes de compilar hay que ejecutar `sql/sprint3.sql` en MySQL con el usuario root.
+
+### Clases DD
+
+- Todas las clases marcan el ID como campo clave (`Key_Field_State`), que además protege su valor.
+- Los campos NOT NULL de texto son obligatorios (`DD_REQUIRED`): nombre y apellido de jugador y entrenador,
+  nombre de equipo y posición, y nombre y país de liga. Así DataFlex avisa antes de que MySQL dé error.
+  Los numéricos NOT NULL (`Equipos`, `EquiposMax`) no lo llevan: DataFlex nunca manda NULL en un número, manda 0.
+- `Cascade_Delete_State` va en consonancia con las foreign keys de MySQL: liga, jugador y posición borran en
+  cascada. Equipo no: en MySQL sus jugadores y entrenador quedarían a NULL (`ON DELETE SET NULL`), y como
+  DataFlex no deja hijos a NULL, no se permite borrar un equipo con jugadores o entrenador.
+
+### Nacionalidades
+
+- Tabla de validación de códigos: tipo `NACION` en `CodeType` y un código por nacionalidad en `CodeMast`
+  (ES = Español, FR = Francés...), con las 19 que había en los datos.
+- `sql/sprint3.sql` pasa los jugadores y entrenadores a guardar el código en vez del texto.
+- En las clases de jugador y entrenador, un `CodeValidationTable` asociado al campo `Nacionalidad`.
+- En los Zoom el formulario es ahora un `cWebCombo`: se elige de la lista y se ve la descripción.
+- Para añadir una nacionalidad basta con insertar una fila en `CodeMast`; no hay que recompilar.
+
+### Despedir entrenador y el NULL
+
+- `Set ParentNullAllowed equipo.File_Number to True` en la clase de entrenador permite guardarlo sin equipo.
+- El botón **Despedir** de Zoom entrenador vacía el DD de equipo (`Clear`) y guarda.
+- DataFlex no maneja NULL y manda `EquipoID = 0`. Como no existe el equipo 0, la foreign key daría error.
+  El arreglo está en MySQL: dos triggers `BEFORE INSERT` y `BEFORE UPDATE` sobre `entrenador` cambian el 0 por
+  NULL antes de que se compruebe la foreign key. DataFlex lee ese NULL como 0, así que todo cuadra.
+- Probado: al despedir a un entrenador queda con `EquipoID` a NULL en MySQL, y se le puede volver a asignar
+  equipo con la lupa.
