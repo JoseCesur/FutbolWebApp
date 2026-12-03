@@ -51,3 +51,10 @@ SELECT 'entrenador', ID, Nacionalidad FROM entrenador
 --    Una primera version lo hacia con triggers en MySQL; se quitan por si estaban creados.
 DROP TRIGGER IF EXISTS trg_entrenador_bi_equipo_null;
 DROP TRIGGER IF EXISTS trg_entrenador_bu_equipo_null;
+
+-- 4) Contador de equipos de cada liga: se deja cuadrado con los equipos reales.
+--    A partir de aqui lo mantiene la clase cequipoDataDictionary (Backout/Update).
+SET SQL_SAFE_UPDATES = 0;
+UPDATE liga l SET l.Equipos = (SELECT COUNT(*) FROM equipo e WHERE e.LigaID = l.ID);
+SET SQL_SAFE_UPDATES = 1;
+SELECT ID, Nombre, Equipos, EquiposMax FROM liga;

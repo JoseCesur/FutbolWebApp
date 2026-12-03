@@ -34,4 +34,34 @@ Class cequipoDataDictionary is a DataDictionary
 
     End_Procedure
 
+    // Contador de equipos de la liga (liga.Equipos).
+    // Durante el guardado se trabaja con el file buffer (Move/Add/Subtract), no con el DD:
+    //  - Backout: se lanza sobre los registros originales (la liga de antes). Al editar o
+    //    borrar un equipo, se le resta uno a la liga en la que estaba.
+    //  - Update: se lanza sobre los registros nuevos (la liga de despues). Se le suma uno.
+    // Al editar sin cambiar de liga se resta y se suma en la misma, y el numero no cambia.
+    // Al borrar solo se lanza Backout.
+    Procedure Backout
+        Forward Send Backout
+        Subtract 1 from liga.Equipos
+    End_Procedure
+
+    Procedure Update
+        Forward Send Update
+        Add 1 to liga.Equipos
+    End_Procedure
+
+    // Validacion final del guardado (despues de Update): la liga no puede pasarse del maximo.
+    // Si falla, se cancela la transaccion y se deshace todo, tambien la resta del Backout.
+    Function Validate_Save Returns Integer
+        Integer iError
+        Forward Get Validate_Save to iError
+        If (iError) Function_Return iError
+
+        If (liga.Equipos > liga.EquiposMax) Begin
+            Send UserError ("La liga " + Trim(liga.Nombre) + " ya tiene el máximo de equipos (" + String(liga.EquiposMax) + ").") "Liga completa"
+            Function_Return 1
+        End
+    End_Function
+
 End_Class
