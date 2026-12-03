@@ -14,8 +14,8 @@ Class centrenadorDataDictionary is a DataDictionary
 
         Set Add_Server_File to equipo.File_Number
 
-        // Un entrenador puede quedarse sin equipo (despedido). DataFlex no maneja NULL y
-        // guarda EquipoID = 0; los triggers de sql/sprint3.sql lo convierten en NULL en MySQL.
+        // Un entrenador puede quedarse sin equipo (despedido). DataFlex no maneja NULL:
+        // para el, sin equipo es EquipoID = 0. Ver Attach_Main_File.
         Set ParentNullAllowed equipo.File_Number to True
 
         // Clave primaria: la marca como campo clave y protege su valor (lo genera MySQL)
@@ -38,6 +38,19 @@ Class centrenadorDataDictionary is a DataDictionary
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
 
+    End_Procedure
+
+    // Ultimo paso del guardado, con todo ya en el file buffer y justo antes de mandarlo a MySQL.
+    // Si el entrenador se queda sin equipo, EquipoID vale 0 y la foreign key de MySQL lo
+    // rechazaria (no existe el equipo 0). Con DF_FIELD_IS_NULL se manda NULL en vez del 0:
+    // DataFlex sigue trabajando con su 0 y MySQL guarda NULL, sin quitar la foreign key.
+    Procedure Attach_Main_File
+        Integer iCampo
+        Forward Send Attach_Main_File
+        If (entrenador.EquipoID = 0) Begin
+            Get_FieldNumber entrenador.EquipoID to iCampo
+            Set_Attribute DF_FIELD_IS_NULL of entrenador.File_Number iCampo to True
+        End
     End_Procedure
 
 End_Class

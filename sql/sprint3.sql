@@ -47,20 +47,7 @@ SELECT 'entrenador', ID, Nacionalidad FROM entrenador
  WHERE Nacionalidad IS NOT NULL AND Nacionalidad NOT IN (SELECT Code FROM CodeMast WHERE Type = 'NACION');
 
 -- 3) NULL en el equipo del entrenador
---    DataFlex no maneja NULL: un entrenador sin equipo lo guarda con EquipoID = 0,
---    y como no existe el equipo 0 la foreign key daría error. Estos triggers
---    convierten el 0 en NULL justo antes de escribir la fila (antes de comprobar la foreign key).
+--    Se resuelve en DataFlex (Attach_Main_File + DF_FIELD_IS_NULL en centrenadorDataDictionary).
+--    Una primera version lo hacia con triggers en MySQL; se quitan por si estaban creados.
 DROP TRIGGER IF EXISTS trg_entrenador_bi_equipo_null;
 DROP TRIGGER IF EXISTS trg_entrenador_bu_equipo_null;
-DELIMITER $$
-CREATE TRIGGER trg_entrenador_bi_equipo_null BEFORE INSERT ON entrenador
-FOR EACH ROW
-BEGIN
-  IF NEW.EquipoID = 0 THEN SET NEW.EquipoID = NULL; END IF;
-END$$
-CREATE TRIGGER trg_entrenador_bu_equipo_null BEFORE UPDATE ON entrenador
-FOR EACH ROW
-BEGIN
-  IF NEW.EquipoID = 0 THEN SET NEW.EquipoID = NULL; END IF;
-END$$
-DELIMITER ;
