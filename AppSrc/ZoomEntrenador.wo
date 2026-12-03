@@ -84,8 +84,9 @@ Object oZoomEntrenador is a cWebView
             End_Procedure
         End_Object 
 
-        // Despedir: deja al entrenador sin equipo. Se vacia el DD padre (equipo) y al guardar
-        // el Attach pone EquipoID = 0, que el trigger de MySQL convierte en NULL.
+        // Despedir: deja al entrenador sin equipo. Se vacia el DD padre (equipo, y con el liga)
+        // y al guardar el Attach pone EquipoID = 0, que la clase del DD manda a MySQL como NULL.
+        // Solo se muestra con un entrenador ya guardado (en uno nuevo no hay nadie a quien despedir).
         Object oDespedirBtn is a cWebButton
             Set piColumnSpan to 6
             Set piColumnIndex to 0
@@ -157,6 +158,7 @@ Object oZoomEntrenador is a cWebView
         // registro nuevo, y como es obligatorio no se podria crear ninguno; ver README.)
         WebSet pbReadOnly of oentrenadorNombre to bHasRecord
         WebSet pbReadOnly of oentrenadorApellido to bHasRecord
+        WebSet pbRender of oDespedirBtn to bHasRecord
 
         // let's hide all buttons and then Show the ones we want
         WebSet pbRender of oEditBtn to False
