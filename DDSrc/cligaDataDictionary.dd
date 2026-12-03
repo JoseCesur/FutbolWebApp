@@ -18,6 +18,9 @@ Class cligaDataDictionary is a DataDictionary
         Set Field_Option Field liga.Nombre DD_REQUIRED to True
         Set Field_Option Field liga.Pais DD_REQUIRED to True
 
+        // El numero de equipos lo calcula la aplicacion al guardar equipos: solo lectura
+        Set Field_Option Field liga.Equipos DD_DISPLAYONLY to True
+
         // Al borrar una liga se borran sus equipos (en MySQL: ON DELETE CASCADE).
         Set Cascade_Delete_State to True
 
