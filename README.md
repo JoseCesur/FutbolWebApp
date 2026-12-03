@@ -88,12 +88,40 @@ Antes de compilar hay que ejecutar `sql/sprint3.sql` en MySQL con el usuario roo
 - En los Zoom el formulario es ahora un `cWebCombo`: se elige de la lista y se ve la descripción.
 - Para añadir una nacionalidad basta con insertar una fila en `CodeMast`; no hay que recompilar.
 
+### Nombres no modificables
+
+- Probados los tres atributos de campo en la clase: `DD_NOENTER`, `DD_NOPUT` y `DD_DISPLAYONLY` impiden
+  cambiar el nombre, pero también impiden escribirlo en un registro nuevo. Como el nombre es obligatorio
+  (`DD_REQUIRED`), no se podría crear ningún jugador, equipo, liga... (probado con `DD_NOENTER`).
+- Solución elegida: el nombre (y el apellido en jugador y entrenador) solo se escribe al crear el registro.
+  En `SetActionButtons` de cada Zoom, `WebSet pbReadOnly` del formulario a `bHasRecord`: con un registro
+  ya guardado queda en solo lectura, también al pulsar Editar.
+
 ### Despedir entrenador y el NULL
 
 - `Set ParentNullAllowed equipo.File_Number to True` en la clase de entrenador permite guardarlo sin equipo.
-- El botón **Despedir** de Zoom entrenador vacía el DD de equipo (`Clear`) y guarda.
-- DataFlex no maneja NULL y manda `EquipoID = 0`. Como no existe el equipo 0, la foreign key daría error.
-  El arreglo está en MySQL: dos triggers `BEFORE INSERT` y `BEFORE UPDATE` sobre `entrenador` cambian el 0 por
-  NULL antes de que se compruebe la foreign key. DataFlex lee ese NULL como 0, así que todo cuadra.
+- El botón **Despedir** de Zoom entrenador hace `Clear` del DD de equipo (que se propaga a liga) y guarda.
+  Durante el Attach, el equipo vacío pone `EquipoID = 0` en el entrenador. Solo se muestra con un
+  entrenador ya guardado.
+- DataFlex no implementa NULL: sin equipo es 0, y MySQL rechazaría el 0 por la foreign key.
+  En la clase `centrenadorDataDictionary`, `Attach_Main_File` (último paso antes de mandar la fila a MySQL)
+  comprueba si `EquipoID` es 0 y, en ese caso, pone `DF_FIELD_IS_NULL` del campo a True: DataFlex sigue con
+  su 0 y a MySQL llega NULL. La foreign key se mantiene en la base de datos.
+- Otras opciones vistas en clase y descartadas: quitar la foreign key en MySQL (relación *soft*, la base de
+  datos pierde robustez) o crear un equipo con ID 0 "Sin equipo" (es un equipo más y sale en todos los listados).
 - Probado: al despedir a un entrenador queda con `EquipoID` a NULL en MySQL, y se le puede volver a asignar
   equipo con la lupa.
+
+### Número de equipos de cada liga
+
+En `cequipoDataDictionary`, con el file buffer porque ya se ha hecho el volcado desde el DD:
+
+- `Backout` (registros originales): resta 1 a `liga.Equipos` de la liga en la que estaba el equipo.
+- `Update` (registros nuevos): suma 1 a la liga en la que queda. Al editar sin cambiar de liga se resta y se
+  suma en la misma; al borrar solo se lanza `Backout`; al crear, solo `Update`.
+- `Validate_Save` (validación final): si `liga.Equipos` supera `liga.EquiposMax`, avisa con `UserError`
+  ("Liga completa") y devuelve error: se cancela la transacción y el rollback deshace también la resta.
+- `liga.Equipos` es `DD_DISPLAYONLY` en la clase de liga, porque lo calcula la aplicación.
+- `sql/sprint3.sql` deja el contador cuadrado con los equipos reales.
+- Probado: mover el Atlético a la Premier deja LaLiga en 2 y la Premier en 4; con el máximo de LaLiga a 2,
+  devolverlo a LaLiga muestra "Liga completa" y no guarda nada.
