@@ -245,20 +245,24 @@ Object oSelectJugadorPosicion is a cWebView
         Send RegisterDropTarget oJugadorList C_WebDropOnControl
 
         Procedure OnDrop Handle hoDragSource Handle hoDropTarget WebDropPosition eDropPosition
-            tWebListDragData DragData
+            tWebListDragData DatosArrastre
+            Variant vArrastre
 
             If (hoDragSource = hoDropTarget) Begin
                 Send ShowInfoBox "Has soltado la posición en la misma lista: no se ha hecho ningún cambio." "Posiciones"
                 Procedure_Return
             End
 
-            Get DragData of hoDragSource to DragData
+            // DragData devuelve un Variant; se pasa a la estructura de lista (tWebListDragData).
+            // La variable no se llama DragData para no confundirla con la funcion.
+            Get DragData of hoDragSource to vArrastre
+            Move vArrastre to DatosArrastre
 
             If (hoDragSource = oTodasList) Begin
-                Send AnadirPosicion DragData.data.sRowId
+                Send AnadirPosicion DatosArrastre.data.sRowId
             End
             Else Begin
-                Send QuitarPosicion DragData.data.sRowId
+                Send QuitarPosicion DatosArrastre.data.sRowId
             End
         End_Procedure
     End_Object 
