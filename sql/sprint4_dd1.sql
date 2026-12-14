@@ -1,4 +1,4 @@
--- Sprint 3 (Data Dictionaries) - cambios en la base de datos futbol
+-- Sprint 4 (Data Dictionaries, DD1) - cambios en la base de datos futbol
 -- Ejecutar en MySQL Workbench con el usuario root.
 USE futbol;
 
@@ -8,7 +8,7 @@ DELETE FROM CodeMast WHERE Type = 'NACION';
 DELETE FROM CodeType WHERE Type = 'NACION';
 
 INSERT INTO CodeType (Type, Description, Comment)
-VALUES ('NACION', 'Nacionalidad', 'Nacionalidades de jugadores y entrenadores (Sprint 3)');
+VALUES ('NACION', 'Nacionalidad', 'Nacionalidades de jugadores y entrenadores (Sprint 4)');
 
 INSERT INTO CodeMast (Type, Code, Description) VALUES
  ('NACION','DE','Alemán'),
