@@ -161,5 +161,12 @@ unique la combinación de las dos).
      jugador y posición.
 - **Quitar al jugador**: `Request_Delete` del DD de `jugadorposicion` con la fila elegida a la derecha.
 - Después de añadir o quitar se refresca la lista de la derecha.
+- **Arrastrar y soltar** (`cWebDragDropHelper`): las dos listas son origen (`C_WebDragListRow`) y destino
+  (`C_WebDropOnControl`). En `OnDrop`, de izquierda a derecha se añade la posición y de derecha a izquierda se
+  quita; soltar en la misma lista avisa de que no se ha hecho ningún cambio. La fila arrastrada no tiene por
+  qué ser la seleccionada, así que su RowId sale de `DragData` (`tWebListDragData.data.sRowId`). `DragData`
+  devuelve un Variant: se recoge en una variable Variant y después se pasa a la estructura (recogerlo
+  directamente en una variable llamada igual que la función daba el error 4381).
+- Botones y arrastre usan los mismos procedimientos de la vista, `AnadirPosicion` y `QuitarPosicion`.
 - Probado con Courtois: añadir Portero, aviso al repetir Portero, añadir y quitar Pepito; al volver a la
   ficha la lista muestra Portero.
