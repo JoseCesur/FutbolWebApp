@@ -21,7 +21,7 @@ vistas Select y Zoom de entrenador, jugador, posición, equipo y liga, y sus tar
 - `feature/<tabla>`: vistas Select y Zoom de cada tabla; `feature/dashboard`: tarjetas del Dashboard.
 - `feature/navegacion-*`: navegaciones del Sprint 2.
 - `feature/dd-clases`, `feature/nacionalidades`, `feature/despedir-entrenador`, `feature/nombres-no-modificables`,
-  `feature/null-dataflex`, `feature/equipos-liga`: Sprint 3 (Data Dictionaries).
+  `feature/null-dataflex`, `feature/equipos-liga`: Sprint 4 (Data Dictionaries, DD1).
 - `feature/jugador-posicion`: Sprint 5.
 
 ## Sprint 2: Navegación
@@ -67,9 +67,11 @@ y el botón registra el camino con `WebRegisterPath ntNavigateForward oSelectEqu
 `Send NavigatePath`. En DataFlex 25 la navegación tiene que estar registrada: con un
 `NavigateForward` sin registrar salta el error 4402 "Unregistered forward navigation path".
 
-## Sprint 3: Data Dictionaries
+## Sprint 4: Data Dictionaries (DD1)
 
-Antes de compilar hay que ejecutar `sql/sprint3.sql` en MySQL con el usuario root.
+El enunciado se llama "Sprint 4 - DD1" (en la diapositiva pone Sprint 3).
+
+Antes de compilar hay que ejecutar `sql/sprint4_dd1.sql` en MySQL con el usuario root.
 
 ### Clases DD
 
@@ -85,7 +87,7 @@ Antes de compilar hay que ejecutar `sql/sprint3.sql` en MySQL con el usuario roo
 
 - Tabla de validación de códigos: tipo `NACION` en `CodeType` y un código por nacionalidad en `CodeMast`
   (ES = Español, FR = Francés...), con las 19 que había en los datos.
-- `sql/sprint3.sql` pasa los jugadores y entrenadores a guardar el código en vez del texto.
+- `sql/sprint4_dd1.sql` pasa los jugadores y entrenadores a guardar el código en vez del texto.
 - En las clases de jugador y entrenador, un `CodeValidationTable` asociado al campo `Nacionalidad`.
 - En los Zoom el formulario es ahora un `cWebCombo`: se elige de la lista y se ve la descripción.
 - Para añadir una nacionalidad basta con insertar una fila en `CodeMast`; no hay que recompilar.
@@ -124,7 +126,7 @@ En `cequipoDataDictionary`, con el file buffer porque ya se ha hecho el volcado 
 - `Validate_Save` (validación final): si `liga.Equipos` supera `liga.EquiposMax`, avisa con `UserError`
   ("Liga completa") y devuelve error: se cancela la transacción y el rollback deshace también la resta.
 - `liga.Equipos` es `DD_DISPLAYONLY` en la clase de liga, porque lo calcula la aplicación.
-- `sql/sprint3.sql` deja el contador cuadrado con los equipos reales.
+- `sql/sprint4_dd1.sql` deja el contador cuadrado con los equipos reales.
 - Probado: mover el Atlético a la Premier deja LaLiga en 2 y la Premier en 4; con el máximo de LaLiga a 2,
   devolverlo a LaLiga muestra "Liga completa" y no guarda nada.
 
