@@ -1,6 +1,6 @@
 # FutbolWebApp
 
-Sprints 1, 2 y 3 de DataFlex en las prácticas de Data Control (DAW, CESUR).
+Sprints 1 a 5 de DataFlex en las prácticas de Data Control (DAW, CESUR).
 
 Aplicación web (DataFlex 25, Web Mobile Project) sobre la base de datos MySQL `futbol`:
 vistas Select y Zoom de entrenador, jugador, posición, equipo y liga, y sus tarjetas en el Dashboard.
@@ -20,7 +20,9 @@ vistas Select y Zoom de entrenador, jugador, posición, equipo y liga, y sus tar
 - `develop`: rama de trabajo donde se integran las features.
 - `feature/<tabla>`: vistas Select y Zoom de cada tabla; `feature/dashboard`: tarjetas del Dashboard.
 - `feature/navegacion-*`: navegaciones del Sprint 2.
-- `feature/dd-clases`, `feature/nacionalidades`, `feature/despedir-entrenador`: Sprint 3.
+- `feature/dd-clases`, `feature/nacionalidades`, `feature/despedir-entrenador`, `feature/nombres-no-modificables`,
+  `feature/null-dataflex`, `feature/equipos-liga`: Sprint 3 (Data Dictionaries).
+- `feature/jugador-posicion`: Sprint 5.
 
 ## Sprint 2: Navegación
 
@@ -125,3 +127,37 @@ En `cequipoDataDictionary`, con el file buffer porque ya se ha hecho el volcado 
 - `sql/sprint3.sql` deja el contador cuadrado con los equipos reales.
 - Probado: mover el Atlético a la Premier deja LaLiga en 2 y la Premier en 4; con el máximo de LaLiga a 2,
   devolverlo a LaLiga muestra "Liga completa" y no guarda nada.
+
+## Sprint 5: JugadorPosicion
+
+Posiciones de cada jugador a través de la tabla intermedia `jugadorposicion` (JugadorID, PosicionID,
+unique la combinación de las dos).
+
+### ZoomJugador
+
+- Lista **Posiciones del jugador** debajo de los botones. Jugador y posición no tienen relación directa
+  (solo a través de la tabla intermedia), así que la lista se alimenta con un DD de `jugadorposicion`
+  (padres: jugador y posición) con `Constrain_File` a jugador, y muestra `posicion.Nombre` del padre.
+- Botón **Editar posiciones**: navega a `SelectJugadorPosicion` (FromParent: de jugador a su hijo
+  `jugadorposicion`, que llega restringido al jugador). Sale en modo edición y con un jugador guardado.
+
+### SelectJugadorPosicion
+
+- Izquierda, **Todas las posiciones**: lista con un DD de posición aparte (`oPosicionesTotales_DD`), sin
+  unir a la estructura. Si fuera el padre de `jugadorposicion`, al pulsar en la lista de la derecha el
+  Relate cambiaría la posición cargada y la selección de la izquierda. Como nadie la rellena, se carga en
+  `OnNavigateForward` con `RefreshListFromDD`.
+- Derecha, **Posiciones del jugador**: lista del DD principal (`jugadorposicion`), ya restringida por la
+  navegación FromParent.
+- La fila elegida en cada lista se lee con `psCurrentRowId` y se carga en su DD con `FindByRowId`.
+- **Añadir al jugador**:
+  1. Búsqueda en `jugadorposicion` por el índice 2 (JugadorID, PosicionID): `Clear`, `Move` de los dos IDs
+     al file buffer y `Request_Find ... EQ`. El resultado se guarda enseguida desde la global `Found`.
+  2. Si existe, aviso "El jugador ya tiene esa posición" y no se guarda (evita el error del unique en MySQL).
+  3. Si no, se busca la posición por su ID en el DD padre (`oposicion_DD`) y se hace `Request_Save` del DD
+     de `jugadorposicion`, que está vacío (new record): el Attach pone en sus foreign keys los IDs de
+     jugador y posición.
+- **Quitar al jugador**: `Request_Delete` del DD de `jugadorposicion` con la fila elegida a la derecha.
+- Después de añadir o quitar se refresca la lista de la derecha.
+- Probado con Courtois: añadir Portero, aviso al repetir Portero, añadir y quitar Pepito; al volver a la
+  ficha la lista muestra Portero.
