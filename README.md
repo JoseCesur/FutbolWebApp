@@ -1,6 +1,6 @@
 # FutbolWebApp
 
-Sprints 1 a 5 de DataFlex en las prácticas de Data Control (DAW, CESUR).
+Sprints 1 a 6 de DataFlex en las prácticas de Data Control (DAW, CESUR).
 
 Aplicación web (DataFlex 25, Web Mobile Project) sobre la base de datos MySQL `futbol`:
 vistas Select y Zoom de entrenador, jugador, posición, equipo y liga, y sus tarjetas en el Dashboard.
@@ -22,7 +22,8 @@ vistas Select y Zoom de entrenador, jugador, posición, equipo y liga, y sus tar
 - `feature/navegacion-*`: navegaciones del Sprint 2.
 - `feature/dd-clases`, `feature/nacionalidades`, `feature/despedir-entrenador`, `feature/nombres-no-modificables`,
   `feature/null-dataflex`, `feature/equipos-liga`: Sprint 4 (Data Dictionaries, DD1).
-- `feature/jugador-posicion`: Sprint 5.
+- `feature/jugador-posicion`, `feature/arrastrar-posiciones`: Sprint 5.
+- `feature/filtros-jugadores`: Sprint 6.
 
 ## Sprint 2: Navegación
 
@@ -170,3 +171,22 @@ unique la combinación de las dos).
 - Botones y arrastre usan los mismos procedimientos de la vista, `AnadirPosicion` y `QuitarPosicion`.
 - Probado con Courtois: añadir Portero, aviso al repetir Portero, añadir y quitar Pepito; al volver a la
   ficha la lista muestra Portero.
+
+## Sprint 6: filtros y subida de ficheros
+
+### Filtros del listado de jugadores
+
+- Tres desplegables encima de la lista: **Nacionalidad**, **Equipo** y **Liga**, con la opción vacía
+  ("Todas"/"Todos") para no filtrar. Botones **Filtrar** y **Quitar filtros**.
+- Los desplegables no tienen `Entry_Item`, se rellenan a mano en `OnFill`: se recorre la tabla con
+  `Find GE` / `Find GT` sobre el file buffer y cada fila se añade con `AddComboItem` (valor = código o ID,
+  texto = descripción o nombre). Las nacionalidades salen de `CodeMast` (tipo `NACION`), así que una
+  nacionalidad nueva aparece sola.
+- Cada filtro está en el DD de su tabla, dentro de `OnConstrain` del objeto de la vista (no en la clase):
+  `jugador.Nacionalidad`, `equipo.ID` y `liga.ID` se comparan con el valor elegido (`WebGet psValue`).
+  `ojugador_DD` y `oequipo_DD` tienen `pbInheritConstraints` a True para heredar los filtros de sus padres.
+- **Filtrar** hace `Rebuild_Constraints` de los tres DDs (quita el conjunto de restricciones y lo vuelve a
+  construir con `OnConstrain`) y `RefreshListFromDD` de la lista. Los filtros se suman (AND).
+- **Quitar filtros** deja los tres desplegables vacíos y hace lo mismo que Filtrar.
+- Probado: Francés da 7 jugadores, Francés + Real Madrid da 3 (Mendy, Camavinga, Mbappé), Francés +
+  Premier League da 2 (Konaté y Saliba) y Quitar filtros vuelve a la lista completa.
