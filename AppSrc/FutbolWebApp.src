@@ -143,6 +143,7 @@ Object oWebApp is a cWebApp
     Use ZoomPosicion.wo
     Use SelectPosicion.wo
     Use SelectJugadorPosicion.wo
+    Use SubirFiles.wo
     Set phoDefaultView to oDashboard
 
 End_Object

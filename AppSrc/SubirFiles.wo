@@ -1,0 +1,127 @@
+﻿// C:\DataFlex Projects\FutbolWebApp\AppSrc\SubirFiles.wo
+// Subida de ficheros PDF (Sprint 6)
+//
+// Los PDF se guardan en dos carpetas dentro del proyecto: "blanco" y "negro".
+//  - El boton de subida guarda siempre en "blanco".
+//  - Hay dos grupos donde se pueden arrastrar PDF: uno guarda en "blanco" y el otro en "negro".
+// Solo se aceptan ficheros con extension .PDF (el tipo MIME que manda el navegador no es
+// fiable) y de 1 MB como maximo. Para cancelar una subida, la funcion devuelve "".
+
+Use cWebView.pkg
+Use cWebGroup.pkg
+Use cWebLabel.pkg
+Use cWebFileUploadButton.pkg
+Use cWebDragDropFileHelper.pkg
+
+Object oSubirFiles is a cWebView
+    Set psCaption to "Subir PDF"
+    Set piColumnCount to 12
+    Set piMaxWidth to 1024
+
+    // Tamano maximo permitido: 1 MB
+    Define C_TamanoMaximo for 1048576
+
+    // Ruta de una de las carpetas de subida ("blanco" o "negro") dentro del proyecto
+    Function CarpetaSubida String sNombre Returns String
+        String sRuta
+        Get psHome of (phoWorkspace(ghoApplication)) to sRuta
+        If (Right(sRuta, 1) <> "\") Move (sRuta + "\") to sRuta
+        Function_Return (sRuta + sNombre)
+    End_Function
+
+    // Comprueba el fichero y devuelve la ruta completa donde guardarlo, o "" si no vale
+    Function DestinoPdf String sFileName BigInt iBytes String sCarpeta Returns String
+        If (Uppercase(Right(sFileName, 4)) <> ".PDF") Begin
+            Send ShowInfoBox ("'" + sFileName + "' no es un PDF. Solo se pueden subir ficheros .pdf.") "Subida cancelada"
+            Function_Return ""
+        End
+        If (iBytes > C_TamanoMaximo) Begin
+            Send ShowInfoBox ("'" + sFileName + "' ocupa mas de 1 MB.") "Subida cancelada"
+            Function_Return ""
+        End
+        Function_Return (CarpetaSubida(Self, sCarpeta) + "\" + sFileName)
+    End_Function
+
+    Procedure SubidaCorrecta String sFileName String sLocalPath
+        Send ShowInfoBox ("Subida correcta: " + sLocalPath) "Subir PDF"
+    End_Procedure
+
+    Object oInfoLabel is a cWebLabel
+        Set piColumnSpan to 12
+        Set psCaption to "Solo ficheros PDF de 1 MB como máximo."
+    End_Object
+
+    Object oBotonGroup is a cWebGroup
+        Set piColumnSpan to 12
+        Set psCaption to "Subir con botón (se guarda en blanco)"
+        Set piColumnCount to 12
+
+        Object oSubirBtn is a cWebFileUploadButton
+            Set piColumnSpan to 4
+            Set psCaption to "Subir PDF"
+
+            Function OnFileUpload String sFileName BigInt iBytes String sMime Returns String
+                String sDestino
+                Get DestinoPdf of oSubirFiles sFileName iBytes "blanco" to sDestino
+                Function_Return sDestino
+            End_Function
+
+            Procedure OnFileFinished String sFileName String sLocalPath
+                Send SubidaCorrecta of oSubirFiles sFileName sLocalPath
+            End_Procedure
+        End_Object
+    End_Object
+
+    Object oBlancoGroup is a cWebGroup
+        Set piColumnSpan to 6
+        Set piColumnIndex to 0
+        Set psCaption to "Blanco: arrastra aquí los PDF"
+        Set piMinHeight to 150
+
+        Object oBlancoLabel is a cWebLabel
+            Set piColumnSpan to 0
+            Set psCaption to "Suelta un PDF para guardarlo en la carpeta blanco"
+        End_Object
+    End_Object
+
+    Object oNegroGroup is a cWebGroup
+        Set piColumnSpan to 6
+        Set piColumnIndex to 6
+        Set psCaption to "Negro: arrastra aquí los PDF"
+        Set piMinHeight to 150
+
+        Object oNegroLabel is a cWebLabel
+            Set piColumnSpan to 0
+            Set psCaption to "Suelta un PDF para guardarlo en la carpeta negro"
+        End_Object
+    End_Object
+
+    // Los dos grupos son destinos de ficheros arrastrados; segun el grupo se elige la carpeta
+    Object oFileDropHelper is a cWebDragDropFileHelper
+        Send RegisterDropTarget oBlancoGroup C_WebDropOnControl
+        Send RegisterDropTarget oNegroGroup C_WebDropOnControl
+
+        Function OnFileDrop String sFileName BigInt iBytes String sMime Handle hoDropTarget WebDropPosition eDropPosition Returns String
+            String sDestino
+            If (hoDropTarget = oNegroGroup) Begin
+                Get DestinoPdf of oSubirFiles sFileName iBytes "negro" to sDestino
+            End
+            Else Begin
+                Get DestinoPdf of oSubirFiles sFileName iBytes "blanco" to sDestino
+            End
+            Function_Return sDestino
+        End_Function
+
+        Procedure OnFileFinished String sFileName String sLocalPath
+            Send SubidaCorrecta of oSubirFiles sFileName sLocalPath
+        End_Procedure
+    End_Object
+
+    // Las carpetas tienen que estar registradas para que el servidor deje guardar en ellas
+    Procedure End_Construct_Object
+        Forward Send End_Construct_Object
+        Send RegisterUploadFolder of ghoWebResourceManager (CarpetaSubida(Self, "blanco"))
+        Send RegisterUploadFolder of ghoWebResourceManager (CarpetaSubida(Self, "negro"))
+    End_Procedure
+
+End_Object
