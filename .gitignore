@@ -15,3 +15,9 @@ IdeSrc/*.dsk
 IdeSrc/*.mtd
 *.cch
 *.exe.manifest
+
+# PDF subidos desde la vista Subir PDF (solo se versiona la carpeta)
+blanco/*.pdf
+blanco/*.PDF
+negro/*.pdf
+negro/*.PDF
