@@ -23,7 +23,7 @@ vistas Select y Zoom de entrenador, jugador, posición, equipo y liga, y sus tar
 - `feature/dd-clases`, `feature/nacionalidades`, `feature/despedir-entrenador`, `feature/nombres-no-modificables`,
   `feature/null-dataflex`, `feature/equipos-liga`: Sprint 4 (Data Dictionaries, DD1).
 - `feature/jugador-posicion`, `feature/arrastrar-posiciones`: Sprint 5.
-- `feature/filtros-jugadores`: Sprint 6.
+- `feature/filtros-jugadores`, `feature/filtros-entrenador`, `feature/subir-ficheros`: Sprint 6.
 
 ## Sprint 2: Navegación
 
@@ -190,3 +190,28 @@ unique la combinación de las dos).
 - **Quitar filtros** deja los tres desplegables vacíos y hace lo mismo que Filtrar.
 - Probado: Francés da 7 jugadores, Francés + Real Madrid da 3 (Mendy, Camavinga, Mbappé), Francés +
   Premier League da 2 (Konaté y Saliba) y Quitar filtros vuelve a la lista completa.
+
+### Filtros del listado de entrenadores
+
+- Igual que en jugadores: mismos tres desplegables, mismo `OnConstrain` en `oliga_DD`, `oequipo_DD` y
+  `oentrenador_DD` (este con `entrenador.Nacionalidad`) y el mismo procedimiento `AplicarFiltros`.
+- Probado: Español da 3 (Guardiola, Arteta, Arbeloa), Español + Premier League da 2 (Guardiola y Arteta)
+  y Quitar filtros vuelve a la lista completa (incluido Arbeloa, que no tiene equipo).
+
+### Vista Subir PDF (`oSubirFiles`)
+
+- Tarjeta **Subir PDF** en el Dashboard. Los ficheros se guardan en dos carpetas del proyecto:
+  `blanco` y `negro` (en git solo va la carpeta con un `.gitkeep`; los PDF subidos se ignoran).
+- **Botón Subir PDF** (`cWebFileUploadButton`): guarda siempre en `blanco`.
+- **Dos grupos para arrastrar** ficheros (`cWebDragDropFileHelper` con `RegisterDropTarget ... C_WebDropOnControl`):
+  según `hoDropTarget` en `OnFileDrop` se guarda en `blanco` o en `negro`.
+- `OnFileUpload` / `OnFileDrop` devuelven la ruta completa donde guardar el fichero, o `""` para cancelar.
+  La comprobación está en una función de la vista (`DestinoPdf`) que usan las dos:
+  - la extensión tiene que ser `.PDF` (`Uppercase(Right(sFileName, 4))`); el MIME no se usa porque no es fiable;
+  - el tamaño no puede pasar de 1 MB (1048576 bytes).
+- La ruta de cada carpeta sale de `psHome` del workspace (función `CarpetaSubida`), y las dos se registran
+  con `RegisterUploadFolder of ghoWebResourceManager` en `End_Construct_Object` de la vista; sin
+  registrarlas el servidor no deja guardar ahí.
+- `OnFileFinished` muestra "Subida correcta" con la ruta del fichero.
+- Probado: un PDF con el botón queda en `blanco`, uno arrastrado al grupo negro queda en `negro`,
+  `notas.txt` se rechaza por no ser PDF y `grande.PDF` (1,2 MB) por tamaño.
