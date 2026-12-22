@@ -8,6 +8,9 @@ Use cWebMenuGroup.pkg
 Use cWebMenuItem.pkg
 Use cWebColumnButton.pkg
 Use cWebColumn.pkg
+Use cWebGroup.pkg
+Use cWebCombo.pkg
+Use cWebButton.pkg
 Use ZoomEntrenador.wo
 
 Use cligaDataDictionary.dd
@@ -22,20 +25,148 @@ Object oSelectEntrenador is a cWebView
     Set pbShowCaption to False
     Set piMaxWidth to 1024
 
+    // Filtros (Sprint 6). Cada filtro va en el DD de su tabla, en OnConstrain, y compara un
+    // campo con el valor elegido en su desplegable. Se aplican con Rebuild_Constraints al
+    // pulsar Filtrar. Los filtros se suman (AND): nacionalidad + equipo + liga a la vez.
     Object oliga_DD is a cligaDataDictionary
+        Procedure OnConstrain
+            String sLiga
+            Integer iLiga
+            WebGet psValue of oFiltroLiga to sLiga
+            If (sLiga <> "") Begin
+                Move sLiga to iLiga
+                Constrain liga.ID eq iLiga
+            End
+        End_Procedure
     End_Object 
 
     Object oequipo_DD is a cequipoDataDictionary
         Set DDO_Server To oliga_DD
+        // Hereda las restricciones de su padre (liga)
+        Set pbInheritConstraints to True
+
+        Procedure OnConstrain
+            String sEquipo
+            Integer iEquipo
+            WebGet psValue of oFiltroEquipo to sEquipo
+            If (sEquipo <> "") Begin
+                Move sEquipo to iEquipo
+                Constrain equipo.ID eq iEquipo
+            End
+        End_Procedure
     End_Object 
 
     Object oentrenador_DD is a centrenadorDataDictionary
         Set DDO_Server To oequipo_DD
+        // Hereda las restricciones de sus padres (equipo y, a traves de el, liga)
+        Set pbInheritConstraints to True
+
+        Procedure OnConstrain
+            String sNacionalidad
+            WebGet psValue of oFiltroNacionalidad to sNacionalidad
+            If (sNacionalidad <> "") Begin
+                Constrain entrenador.Nacionalidad eq sNacionalidad
+            End
+        End_Procedure
     End_Object 
 
     Set Main_DD To oentrenador_DD
     Set Server  To oentrenador_DD
 
+
+    Object oFiltrosGroup is a cWebGroup
+        Set piColumnSpan to 0
+        Set psCaption to "Filtros"
+        Set piColumnCount to 12
+
+        // Los desplegables se rellenan a mano (no tienen Entry_Item): en OnFill se recorre la
+        // tabla con Find GE / Find GT sobre el file buffer y se anade cada fila con AddComboItem.
+        // La primera opcion, vacia, es "sin filtro".
+        Object oFiltroNacionalidad is a cWebCombo
+            Set piColumnSpan to 4
+            Set piColumnIndex to 0
+            Set peLabelPosition to lpTop
+            Set psLabel to "Nacionalidad"
+
+            Procedure OnFill
+                Send AddComboItem "" "Todas"
+                Clear CodeMast
+                Move "NACION" to CodeMast.Type
+                Find GE CodeMast by Index.1
+                While ((Found) and (Trim(CodeMast.Type) = "NACION"))
+                    Send AddComboItem (Trim(CodeMast.Code)) (Trim(CodeMast.Description))
+                    Find GT CodeMast by Index.1
+                Loop
+            End_Procedure
+        End_Object 
+
+        Object oFiltroEquipo is a cWebCombo
+            Set piColumnSpan to 4
+            Set piColumnIndex to 4
+            Set peLabelPosition to lpTop
+            Set psLabel to "Equipo"
+
+            Procedure OnFill
+                Send AddComboItem "" "Todos"
+                Clear equipo
+                Find GE equipo by Index.1
+                While (Found)
+                    Send AddComboItem (String(equipo.ID)) (Trim(equipo.Nombre))
+                    Find GT equipo by Index.1
+                Loop
+            End_Procedure
+        End_Object 
+
+        Object oFiltroLiga is a cWebCombo
+            Set piColumnSpan to 4
+            Set piColumnIndex to 8
+            Set peLabelPosition to lpTop
+            Set psLabel to "Liga"
+
+            Procedure OnFill
+                Send AddComboItem "" "Todas"
+                Clear liga
+                Find GE liga by Index.1
+                While (Found)
+                    Send AddComboItem (String(liga.ID)) (Trim(liga.Nombre))
+                    Find GT liga by Index.1
+                Loop
+            End_Procedure
+        End_Object 
+
+        Object oFiltrarBtn is a cWebButton
+            Set piColumnSpan to 6
+            Set piColumnIndex to 0
+            Set psCaption to "Filtrar"
+
+            Procedure OnClick
+                Send AplicarFiltros
+            End_Procedure
+        End_Object 
+
+        Object oQuitarFiltrosBtn is a cWebButton
+            Set piColumnSpan to 6
+            Set piColumnIndex to 6
+            Set psCaption to "Quitar filtros"
+
+            Procedure OnClick
+                // Se dejan los desplegables en "sin filtro" y se reconstruye igual que al filtrar
+                WebSet psValue of oFiltroNacionalidad to ""
+                WebSet psValue of oFiltroEquipo to ""
+                WebSet psValue of oFiltroLiga to ""
+                Send AplicarFiltros
+            End_Procedure
+        End_Object 
+    End_Object 
+
+    // Quita el conjunto de restricciones que habia, lo vuelve a construir (lanza OnConstrain
+    // de cada DD con lo que hay en los desplegables) y vuelve a pintar la lista
+    Procedure AplicarFiltros
+        Send Rebuild_Constraints of oliga_DD
+        Send Rebuild_Constraints of oequipo_DD
+        Send Rebuild_Constraints of oentrenador_DD
+        Send RefreshListFromDD of oList
+    End_Procedure
 
     Object oList is a cWebList
         Set piColumnSpan to 0
