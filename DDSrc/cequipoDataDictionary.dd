@@ -16,11 +16,52 @@ Class cequipoDataDictionary is a DataDictionary
         Set Add_Client_File to entrenador.File_Number
         Set Add_Client_File to jugador.File_Number
 
+        // Clave primaria: la marca como campo clave y protege su valor (lo genera MySQL)
+        Set Key_Field_State Field equipo.ID to True
+
+        // Campos NOT NULL en MySQL: obligatorios para que no llegue un error de la base de datos
+        Set Field_Option Field equipo.Nombre DD_REQUIRED to True
+
+        // En MySQL, al borrar un equipo sus jugadores y entrenador quedan con EquipoID a NULL
+        // (ON DELETE SET NULL). DataFlex no sabe dejar hijos a NULL, asi que no se permite
+        // borrar un equipo que tenga jugadores o entrenador; antes hay que reasignarlos.
+        Set Cascade_Delete_State to False
+
         Set Foreign_Field_Option DD_KEYFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_KEYFIELD DD_FINDREQ to True
         Set Foreign_Field_Option DD_INDEXFIELD DD_NOPUT to True
         Set Foreign_Field_Option DD_DEFAULT DD_DISPLAYONLY to True
 
     End_Procedure
+
+    // Contador de equipos de la liga (liga.Equipos).
+    // Durante el guardado se trabaja con el file buffer (Move/Add/Subtract), no con el DD:
+    //  - Backout: se lanza sobre los registros originales (la liga de antes). Al editar o
+    //    borrar un equipo, se le resta uno a la liga en la que estaba.
+    //  - Update: se lanza sobre los registros nuevos (la liga de despues). Se le suma uno.
+    // Al editar sin cambiar de liga se resta y se suma en la misma, y el numero no cambia.
+    // Al borrar solo se lanza Backout.
+    Procedure Backout
+        Forward Send Backout
+        Subtract 1 from liga.Equipos
+    End_Procedure
+
+    Procedure Update
+        Forward Send Update
+        Add 1 to liga.Equipos
+    End_Procedure
+
+    // Validacion final del guardado (despues de Update): la liga no puede pasarse del maximo.
+    // Si falla, se cancela la transaccion y se deshace todo, tambien la resta del Backout.
+    Function Validate_Save Returns Integer
+        Integer iError
+        Forward Get Validate_Save to iError
+        If (iError) Function_Return iError
+
+        If (liga.Equipos > liga.EquiposMax) Begin
+            Send UserError ("La liga " + Trim(liga.Nombre) + " ya tiene el máximo de equipos (" + String(liga.EquiposMax) + ").") "Liga completa"
+            Function_Return 1
+        End
+    End_Function
 
 End_Class

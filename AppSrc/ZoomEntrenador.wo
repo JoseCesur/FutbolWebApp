@@ -7,6 +7,8 @@ Use cWebPanel.pkg
 Use cWebMenuGroup.pkg
 Use cWebMenuItem.pkg
 Use cWebForm.pkg
+Use cWebCombo.pkg
+Use cWebButton.pkg
 Use SelectEquipo.wo
 
 Use cligaDataDictionary.dd
@@ -57,7 +59,8 @@ Object oZoomEntrenador is a cWebView
             Set psLabel to "Apellido"
         End_Object 
 
-        Object oentrenadorNacionalidad is a cWebForm
+        // Desplegable con las nacionalidades de la tabla de validacion del DD
+        Object oentrenadorNacionalidad is a cWebCombo
             Entry_Item entrenador.Nacionalidad
             Set piColumnSpan to 12
             Set piColumnIndex to 0
@@ -78,6 +81,20 @@ Object oZoomEntrenador is a cWebView
 
             Procedure OnPrompt
                 Send NavigatePath
+            End_Procedure
+        End_Object 
+
+        // Despedir: deja al entrenador sin equipo. Se vacia el DD padre (equipo, y con el liga)
+        // y al guardar el Attach pone EquipoID = 0, que la clase del DD manda a MySQL como NULL.
+        // Solo se muestra con un entrenador ya guardado (en uno nuevo no hay nadie a quien despedir).
+        Object oDespedirBtn is a cWebButton
+            Set piColumnSpan to 6
+            Set piColumnIndex to 0
+            Set psCaption to "Despedir"
+
+            Procedure OnClick
+                Send Clear of oequipo_DD
+                Send Request_Save
             End_Procedure
         End_Object 
 
@@ -135,6 +152,13 @@ Object oZoomEntrenador is a cWebView
         Get Server to hoDD
         Get GetNavigateData to NavigateData
         Get HasRecord of hoDD to bHasRecord
+
+        // El nombre solo se escribe al crear el registro. Una vez guardado no se puede cambiar.
+        // (DD_NOENTER, DD_NOPUT y DD_DISPLAYONLY en la clase tambien impiden escribirlo en un
+        // registro nuevo, y como es obligatorio no se podria crear ninguno; ver README.)
+        WebSet pbReadOnly of oentrenadorNombre to bHasRecord
+        WebSet pbReadOnly of oentrenadorApellido to bHasRecord
+        WebSet pbRender of oDespedirBtn to bHasRecord
 
         // let's hide all buttons and then Show the ones we want
         WebSet pbRender of oEditBtn to False

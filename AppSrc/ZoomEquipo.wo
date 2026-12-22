@@ -115,6 +115,11 @@ Object oZoomEquipo is a cWebView
         Get GetNavigateData to NavigateData
         Get HasRecord of hoDD to bHasRecord
 
+        // El nombre solo se escribe al crear el registro. Una vez guardado no se puede cambiar.
+        // (DD_NOENTER, DD_NOPUT y DD_DISPLAYONLY en la clase tambien impiden escribirlo en un
+        // registro nuevo, y como es obligatorio no se podria crear ninguno; ver README.)
+        WebSet pbReadOnly of oequipoNombre to bHasRecord
+
         // let's hide all buttons and then Show the ones we want
         WebSet pbRender of oEditBtn to False
         WebSet pbRender of oSaveBtn to False
